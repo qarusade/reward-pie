@@ -4,7 +4,7 @@ import { CategoryCard } from '../components/CategoryCard';
 import { PlusIcon } from '../components/Icon';
 import { WeekStrip } from '../components/WeekStrip';
 import { dayCarryOffer, findCarryOffer } from '../lib/carry';
-import { dayTitle, formatLong, weekDays } from '../lib/dates';
+import { addDays, dayTitle, formatLong, weekDays } from '../lib/dates';
 import { byOrder } from '../lib/order';
 import { categoriesForDay, dayStats, tasksForDay } from '../lib/stats';
 import { useStore } from '../store/store';
@@ -88,7 +88,12 @@ export function TodayScreen({ date, today, onSelectDate, onEditCategory, onCreat
               </span>
             </div>
           </div>
-          <WeekStrip days={week} today={today} onSelect={onSelectDate} />
+          <WeekStrip
+            days={week}
+            today={today}
+            onSelect={onSelectDate}
+            onShiftWeek={(delta) => onSelectDate(addDays(date, 7 * delta))}
+          />
         </section>
       </div>
 

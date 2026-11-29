@@ -1,4 +1,5 @@
 import type { DateKey } from '../types';
+import { weeksWord } from './plural';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -52,6 +53,30 @@ const dayMonthFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'l
 /** «5 ноября» — для подписей «перенесена с 5 ноября». */
 export function formatDayMonth(key: DateKey): string {
   return dayMonthFmt.format(fromKey(key));
+}
+
+/** Подпись недели: «23–29 ноября» или «30 ноября – 6 декабря». */
+export function formatWeekRange(days: DateKey[]): string {
+  const first = days[0];
+  const last = days[days.length - 1];
+  return first.slice(0, 7) === last.slice(0, 7)
+    ? `${dayOfMonth(first)}–${formatDayMonth(last)}`
+    : `${formatDayMonth(first)} – ${formatDayMonth(last)}`;
+}
+
+/** На сколько недель неделя с `key` отстоит от недели с `today`: 0 — эта, 1 — следующая, -1 — прошлая. */
+export function weeksFrom(today: DateKey, key: DateKey): number {
+  const a = fromKey(weekDays(today)[0]).getTime();
+  const b = fromKey(weekDays(key)[0]).getTime();
+  return Math.round((b - a) / (7 * 24 * 60 * 60 * 1000));
+}
+
+/** «эта неделя», «следующая неделя», «через 3 недели», «2 недели назад». */
+export function relativeWeek(n: number): string {
+  if (n === 0) return 'эта неделя';
+  if (n === 1) return 'следующая неделя';
+  if (n === -1) return 'прошлая неделя';
+  return n > 0 ? `через ${n} ${weeksWord(n)}` : `${-n} ${weeksWord(-n)} назад`;
 }
 
 /** «Четверг, 5 ноября»; год добавляется, если он не совпадает с годом `today`. */

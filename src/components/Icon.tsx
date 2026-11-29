@@ -56,6 +56,18 @@ export const MoreIcon = ({ size = 20 }: IconProps) => (
   </svg>
 );
 
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Svg size={20} strokeWidth={2.8} {...p}>
+    <path d="M14.5 5.5L8 12l6.5 6.5" />
+  </Svg>
+);
+
+export const ChevronRightIcon = (p: IconProps) => (
+  <Svg size={20} strokeWidth={2.8} {...p}>
+    <path d="M9.5 5.5L16 12l-6.5 6.5" />
+  </Svg>
+);
+
 /** «Перенести на сегодня»: стрелка вправо в рамке дня. */
 export const CarryIcon = (p: IconProps) => (
   <Svg size={20} strokeWidth={2.4} {...p}>

@@ -11,3 +11,4 @@ export function plural(n: number, forms: [one: string, few: string, many: string
 export const tasksWord = (n: number) => plural(n, ['задача', 'задачи', 'задач']);
 export const timesWord = (n: number) => plural(n, ['раз', 'раза', 'раз']);
 export const daysWord = (n: number) => plural(n, ['день', 'дня', 'дней']);
+export const weeksWord = (n: number) => plural(n, ['неделю', 'недели', 'недель']);

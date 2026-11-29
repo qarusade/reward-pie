@@ -1,6 +1,7 @@
-import { dayOfMonth, formatLong, weekdayShort } from '../lib/dates';
+import { dayOfMonth, formatLong, formatWeekRange, relativeWeek, weekdayShort, weeksFrom } from '../lib/dates';
 import { tasksWord } from '../lib/plural';
 import type { DateKey } from '../types';
+import { ChevronLeftIcon, ChevronRightIcon } from './Icon';
 import { Ring } from './Ring';
 
 export interface WeekDay {
@@ -14,14 +15,39 @@ export interface WeekDay {
   isSelected: boolean;
 }
 
+interface Props {
+  days: WeekDay[];
+  today: DateKey;
+  onSelect(key: DateKey): void;
+  /** Стрелки: -1 — на неделю назад, 1 — на неделю вперёд. */
+  onShiftWeek(delta: -1 | 1): void;
+}
+
 /**
  * Дни недели — кнопки. Пустой день: пунктирное кольцо без числа.
  * День с задачами: сплошное кольцо с прогрессом и числом задач внутри.
+ * Стрелки по бокам листают недели (чтобы планировать вперёд).
  */
-export function WeekStrip({ days, today, onSelect }: { days: WeekDay[]; today: DateKey; onSelect(key: DateKey): void }) {
+export function WeekStrip({ days, today, onSelect, onShiftWeek }: Props) {
+  const keys = days.map((d) => d.key);
+  const range = formatWeekRange(keys);
+  const relative = relativeWeek(weeksFrom(today, keys[0]));
+
   return (
     <>
-      <nav className="week" aria-label="Неделя">
+      <div className="week__nav">
+        <button type="button" className="icon-btn week__arrow" aria-label="Предыдущая неделя" onClick={() => onShiftWeek(-1)}>
+          <ChevronLeftIcon />
+        </button>
+        <p className="week__range" aria-live="polite">
+          {range}
+          <span className="week__relative">{relative}</span>
+        </p>
+        <button type="button" className="icon-btn week__arrow" aria-label="Следующая неделя" onClick={() => onShiftWeek(1)}>
+          <ChevronRightIcon />
+        </button>
+      </div>
+      <nav className="week" aria-label={`Неделя: ${range}`}>
         {days.map((d) => {
           const label =
             formatLong(d.key, today) +

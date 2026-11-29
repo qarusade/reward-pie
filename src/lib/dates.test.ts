@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayOfMonth, dayTitle, formatLong, fromKey, toKey, weekDays, weekdayShort } from './dates';
+import {
+  addDays,
+  dayOfMonth,
+  dayTitle,
+  formatLong,
+  formatWeekRange,
+  relativeWeek,
+  fromKey,
+  toKey,
+  weekDays,
+  weekdayShort,
+  weeksFrom,
+} from './dates';
 
 describe('dates', () => {
   it('ключ даты строится в локальном времени', () => {
@@ -31,5 +43,28 @@ describe('dates', () => {
     expect(dayTitle('2026-11-04', '2026-11-05')).toBe('Вчера');
     expect(dayTitle('2026-11-06', '2026-11-05')).toBe('Завтра');
     expect(dayTitle('2026-11-02', '2026-11-05')).toBe('Понедельник');
+  });
+
+  it('подпись недели и сдвиг в неделях', () => {
+    expect(formatWeekRange(weekDays('2026-11-29'))).toBe('23–29 ноября');
+    expect(formatWeekRange(weekDays('2026-12-01'))).toBe('30 ноября – 6 декабря');
+    expect(formatWeekRange(weekDays('2026-12-31'))).toBe('28 декабря – 3 января');
+    // 29 ноября 2026 — воскресенье
+    expect(weeksFrom('2026-11-29', '2026-11-23')).toBe(0);
+    expect(weeksFrom('2026-11-29', '2026-11-30')).toBe(1);
+    expect(weeksFrom('2026-11-29', '2026-11-22')).toBe(-1);
+    expect(weeksFrom('2026-11-29', '2027-01-04')).toBe(6);
+  });
+
+  it('относительная подпись недели', () => {
+    expect([0, 1, -1, 2, 5, -2, -21].map(relativeWeek)).toEqual([
+      'эта неделя',
+      'следующая неделя',
+      'прошлая неделя',
+      'через 2 недели',
+      'через 5 недель',
+      '2 недели назад',
+      '21 неделю назад',
+    ]);
   });
 });

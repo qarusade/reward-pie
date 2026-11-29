@@ -156,6 +156,8 @@ button:disabled {
 
 .day-head {
   display: flex;
+  /* Длинный день («Воскресенье») не помещается рядом с «К сегодня» — кнопка уходит на строку ниже. */
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
@@ -309,12 +311,49 @@ button:disabled {
   font-weight: 700;
 }
 
+.week__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: -6px;
+  padding-top: 4px;
+  border-top: 2px solid rgba(17, 17, 17, 0.12);
+}
+
+.week__arrow {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.week__arrow:hover {
+  background: var(--bg);
+}
+
+.week__arrow:active {
+  transform: translateY(1px);
+}
+
+.week__range {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.week__relative {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
-  padding-top: 6px;
-  border-top: 2px solid rgba(17, 17, 17, 0.12);
 }
 
 .week__day {
