@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate, useStore } from './store';
 
 const reset = () =>
-  useStore.setState({ categories: [], tasks: [], seeded: false, carryDismissedFrom: undefined, carryRepaired: undefined });
+  useStore.setState({ categories: [], tasks: [], seeded: false, carryDismissedFrom: undefined, carryRepaired: undefined, habits: undefined });
 
 describe('store', () => {
   beforeEach(reset);
@@ -155,7 +155,19 @@ describe('store', () => {
       tasks: [{ id: 'a', categoryId: 'work', date: '2026-11-05', title: 'a', done: false, createdAt: 1, order: 0 }],
       seeded: true,
     };
-    expect(migrate(v2, 2)).toEqual({ ...v2, carryDismissedFrom: undefined, carryRepaired: undefined });
+    expect(migrate(v2, 2)).toEqual({ ...v2, carryDismissedFrom: undefined, carryRepaired: undefined, habits: undefined });
     expect(useStore.persist.getOptions().version).toBe(2);
+  });
+
+  it('привычки отмечаются одним нажатием и сохраняются вместе с весом', () => {
+    const { toggleHabit, setWeight } = useStore.getState();
+    toggleHabit('2026-12-04', 'workout');
+    toggleHabit('2026-12-04', 'food');
+    setWeight('2026-12-04', 80.6);
+    toggleHabit('2026-12-04', 'food');
+    expect(useStore.getState().habits).toEqual({ '2026-12-04': { workout: true, weight: 80.6 } });
+    const saved = useStore.persist.getOptions().partialize!(useStore.getState()) as { habits?: unknown };
+    expect(saved.habits).toEqual({ '2026-12-04': { workout: true, weight: 80.6 } });
+    expect(migrate(saved, 2).habits).toEqual(saved.habits);
   });
 });

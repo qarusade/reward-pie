@@ -37,4 +37,14 @@ export interface Task {
   carriedFrom?: DateKey;
 }
 
+export type HabitId = 'workout' | 'food' | 'walk';
+
+/** Отметки дня: привычки (true — сделано; нет поля — не отмечено) и вес утром, кг. */
+export interface DayHabits {
+  workout?: boolean;
+  food?: boolean;
+  walk?: boolean;
+  weight?: number;
+}
+
 export type Tab = 'today' | 'history' | 'rewards';

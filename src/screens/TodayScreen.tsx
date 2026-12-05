@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { CarryBanner } from '../components/CarryBanner';
 import { CategoryCard } from '../components/CategoryCard';
+import { HabitsCard } from '../components/HabitsCard';
 import { PlusIcon } from '../components/Icon';
 import { WeekStrip } from '../components/WeekStrip';
 import { dayCarryOffer, findCarryOffer } from '../lib/carry';
@@ -96,6 +97,8 @@ export function TodayScreen({ date, today, onSelectDate, onEditCategory, onCreat
           />
         </section>
       </div>
+
+      {date <= today && <HabitsCard date={date} today={today} />}
 
       {carry &&
         (date === today ? (

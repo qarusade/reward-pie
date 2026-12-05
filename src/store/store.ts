@@ -12,7 +12,8 @@ import {
 } from '../lib/carry';
 import { newId } from '../lib/id';
 import { moveTask, nextOrder, withOrder } from '../lib/order';
-import type { Category, DateKey, Reward, Task } from '../types';
+import { setWeight, toggleHabit, type HabitLog } from '../lib/habits';
+import type { Category, DateKey, HabitId, Reward, Task } from '../types';
 import { appStorage } from './storage';
 
 export interface CategoryInput {
@@ -33,6 +34,8 @@ interface Data {
   carryDismissedFrom?: DateKey;
   /** Разовый ремонт массового переноса (см. undoBulkCarry) уже выполнен. */
   carryRepaired?: boolean;
+  /** Ежедневные привычки и вес по дням (см. lib/habits.ts). Необязательное поле — версию не поднимает. */
+  habits?: HabitLog;
 }
 
 interface Actions {
@@ -54,6 +57,10 @@ interface Actions {
   carryTask(id: string, today: DateKey): void;
   /** «Не нужно»: плашка больше не предлагает дни по `upTo` включительно. */
   dismissCarry(upTo: DateKey): void;
+  /** Галочка привычки за день: одно нажатие — отметить или снять. */
+  toggleHabit(date: DateKey, id: HabitId): void;
+  /** Вес утром за день, кг; undefined — стереть. */
+  setWeight(date: DateKey, weight: number | undefined): void;
   seedIfNeeded(): void;
   /** Один раз после обновления: убрать лишние копии массового переноса. */
   repairCarryIfNeeded(): void;
@@ -171,6 +178,14 @@ export const useStore = create<StoreState>()(
         }));
       },
 
+      toggleHabit(date, id) {
+        set((s) => ({ habits: toggleHabit(s.habits, date, id) }));
+      },
+
+      setWeight(date, weight) {
+        set((s) => ({ habits: setWeight(s.habits, date, weight) }));
+      },
+
       seedIfNeeded() {
         const s = get();
         if (s.seeded) return;
@@ -194,6 +209,7 @@ export const useStore = create<StoreState>()(
         seeded: s.seeded,
         carryDismissedFrom: s.carryDismissedFrom,
         carryRepaired: s.carryRepaired,
+        habits: s.habits,
       }),
       onRehydrateStorage: () => (state) => {
         state?.seedIfNeeded();
@@ -207,7 +223,7 @@ export const useStore = create<StoreState>()(
  * Переход старых сохранённых данных на текущую схему.
  * v1 → v2: у задач появилось поле `order` (порядок внутри категории за день).
  *
- * Новые НЕобязательные поля (carriedTo, carriedFrom, carryDismissedFrom, carryRepaired) версию не поднимают:
+ * Новые НЕобязательные поля (carriedTo, carriedFrom, carryDismissedFrom, carryRepaired, habits) версию не поднимают:
  * при смене версии старая копия приложения, если она где-то ещё запустится,
  * не сможет прочитать данные и запишет поверх пустые. Поднимать версию — только когда без этого никак.
  */
@@ -221,6 +237,7 @@ export function migrate(persisted: unknown, version: number): Data {
     seeded: data.seeded ?? false,
     carryDismissedFrom: data.carryDismissedFrom,
     carryRepaired: data.carryRepaired,
+    habits: data.habits,
   };
 }
 

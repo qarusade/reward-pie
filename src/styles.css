@@ -522,6 +522,144 @@ button:disabled {
   }
 }
 
+/* ---------- привычки дня ---------- */
+
+.habits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.habits__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.habits__week {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.habits__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.habit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-height: 64px;
+  padding: 10px;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.habit:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.habit[aria-pressed='true'] {
+  background: var(--bg);
+}
+
+.habit__box {
+  grid-row: 1 / span 2;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 8px;
+}
+
+.habit[aria-pressed='true'] .habit__box {
+  background: var(--accent);
+}
+
+.habit__name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit__count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.habits__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.weight__input {
+  width: 80px;
+  height: 44px;
+  padding: 0 10px;
+  background: var(--paper);
+  border: 2px dashed rgba(17, 17, 17, 0.45);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.weight__input:focus {
+  border: 2px solid var(--ink);
+  outline: none;
+}
+
+.weight__input:disabled {
+  opacity: 0.5;
+}
+
+.habits__copy {
+  flex: 1 1 auto;
+  max-width: 280px;
+}
+
+@media (max-width: 380px) {
+  .habit {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .habit__box {
+    grid-row: auto;
+  }
+}
+
 /* ---------- карточки категорий ---------- */
 
 .cards {
